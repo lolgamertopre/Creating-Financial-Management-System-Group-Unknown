@@ -913,9 +913,8 @@ export default function PocketwiseApp() {
                             <button
                                 type="button"
                                 onClick={() => setExpenseCategoryFilter("all")}
-                                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
-                                    expenseCategoryFilter === "all" ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-200"
-                                }`}
+                                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${expenseCategoryFilter === "all" ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-200"
+                                    }`}
                             >
                                 ALL
                             </button>
@@ -924,11 +923,10 @@ export default function PocketwiseApp() {
                                     key={cat.category_id}
                                     type="button"
                                     onClick={() => setExpenseCategoryFilter(cat.category_id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition flex items-center gap-1 ${
-                                        expenseCategoryFilter === cat.category_id
+                                    className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition flex items-center gap-1 ${expenseCategoryFilter === cat.category_id
                                             ? "bg-[#6366F1] text-white"
                                             : "bg-white text-slate-600 border border-slate-200"
-                                    }`}
+                                        }`}
                                 >
                                     <span>{cat.emoji}</span>
                                     <span>{cat.category_name}</span>
@@ -1195,9 +1193,8 @@ export default function PocketwiseApp() {
                                             </div>
                                             <div className="mt-2 w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
                                                 <div
-                                                    className={`h-full rounded-full transition-all ${
-                                                        pct >= 100 ? "bg-rose-500" : pct >= 80 ? "bg-amber-500" : "bg-[#6366F1]"
-                                                    }`}
+                                                    className={`h-full rounded-full transition-all ${pct >= 100 ? "bg-rose-500" : pct >= 80 ? "bg-amber-500" : "bg-[#6366F1]"
+                                                        }`}
                                                     style={{ width: `${pct}%` }}
                                                 />
                                             </div>
@@ -1341,9 +1338,8 @@ export default function PocketwiseApp() {
                 <button
                     type="button"
                     onClick={() => setActiveTab("home")}
-                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${
-                        activeTab === "home" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
-                    }`}
+                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${activeTab === "home" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
+                        }`}
                 >
                     <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                         <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
@@ -1355,9 +1351,8 @@ export default function PocketwiseApp() {
                 <button
                     type="button"
                     onClick={() => setActiveTab("income")}
-                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${
-                        activeTab === "income" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
-                    }`}
+                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${activeTab === "income" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
+                        }`}
                 >
                     <span className="text-base font-bold leading-none">₱</span>
                     <span className="text-[10px] font-bold mt-0.5">Income</span>
@@ -1367,9 +1362,8 @@ export default function PocketwiseApp() {
                 <button
                     type="button"
                     onClick={() => setActiveTab("expenses")}
-                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${
-                        activeTab === "expenses" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
-                    }`}
+                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${activeTab === "expenses" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
+                        }`}
                 >
                     <span className="text-base font-bold leading-none">💳</span>
                     <span className="text-[10px] font-bold mt-0.5">Expenses</span>
@@ -1379,9 +1373,8 @@ export default function PocketwiseApp() {
                 <button
                     type="button"
                     onClick={() => setActiveTab("reports")}
-                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${
-                        activeTab === "reports" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
-                    }`}
+                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${activeTab === "reports" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
+                        }`}
                 >
                     <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                         <path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z" />
@@ -1393,9 +1386,8 @@ export default function PocketwiseApp() {
                 <button
                     type="button"
                     onClick={() => setActiveTab("settings")}
-                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${
-                        activeTab === "settings" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
-                    }`}
+                    className={`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition active:scale-95 ${activeTab === "settings" ? "bg-[#6366F1] text-white shadow-md shadow-indigo-500/25" : "text-slate-400 hover:text-slate-600"
+                        }`}
                 >
                     <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                         <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
@@ -1659,11 +1651,10 @@ export default function PocketwiseApp() {
                                 {metrics.alerts.map((alt, idx) => (
                                     <div
                                         key={idx}
-                                        className={`p-3 rounded-2xl border text-xs ${
-                                            alt.type === "exceeded"
+                                        className={`p-3 rounded-2xl border text-xs ${alt.type === "exceeded"
                                                 ? "bg-rose-50 border-rose-200 text-rose-800"
                                                 : "bg-amber-50 border-amber-200 text-amber-800"
-                                        }`}
+                                            }`}
                                     >
                                         <div className="font-extrabold">{alt.title}</div>
                                         <div className="text-[11px] mt-0.5 opacity-90">{alt.message}</div>
