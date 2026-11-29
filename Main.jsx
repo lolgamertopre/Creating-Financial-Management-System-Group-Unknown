@@ -45,10 +45,23 @@ function formatDateDisplay(isoString) {
 
 export default function PocketwiseApp() {
     // -------------------------------------------------------------
-    // Core State
+    // Core State & Persistent Session
     // -------------------------------------------------------------
-    const [client, setClient] = useState(null);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [client, setClient] = useState(() => {
+        try {
+            const saved = localStorage.getItem("pocketwise_active_user");
+            return saved ? JSON.parse(saved) : null;
+        } catch {
+            return null;
+        }
+    });
+    const [isLoggedIn, setIsLoggedIn] = useState(() => {
+        try {
+            return localStorage.getItem("pocketwise_is_logged_in") === "true";
+        } catch {
+            return false;
+        }
+    });
     const [authView, setAuthView] = useState("login"); // 'login' | 'reset' | 'register'
     const [activeTab, setActiveTab] = useState("home"); // 'home' | 'income' | 'expenses' | 'reports' | 'settings'
 
@@ -139,14 +152,25 @@ export default function PocketwiseApp() {
     const refreshAllData = async () => {
         try {
             await initDatabaseDefaults();
+            let activeClientId = null;
+            try {
+                const savedStr = localStorage.getItem("pocketwise_active_user");
+                if (savedStr) {
+                    const parsed = JSON.parse(savedStr);
+                    activeClientId = parsed?.client_id;
+                }
+            } catch {}
+
             const [c, exp, inc, sav, bud] = await Promise.all([
-                getClient(),
+                getClient(activeClientId),
                 getExpenses(),
                 getIncomes(),
                 getSavings(),
                 getBudgets(selectedMonth),
             ]);
-            setClient(c);
+            if (c) {
+                setClient(c);
+            }
             setExpensesList(exp || []);
             setIncomesList(inc || []);
             setSavingsList(sav || []);
@@ -269,9 +293,27 @@ export default function PocketwiseApp() {
         if (res.success) {
             setClient(res.client);
             setIsLoggedIn(true);
+            try {
+                localStorage.setItem("pocketwise_active_user", JSON.stringify(res.client));
+                localStorage.setItem("pocketwise_is_logged_in", "true");
+            } catch (err) {
+                console.error("Storage error:", err);
+            }
         } else {
             setLoginError("Incorrect username or password.");
         }
+    };
+
+    const handleLogout = () => {
+        try {
+            localStorage.removeItem("pocketwise_active_user");
+            localStorage.removeItem("pocketwise_is_logged_in");
+        } catch (err) {
+            console.error("Storage error:", err);
+        }
+        setClient(null);
+        setIsLoggedIn(false);
+        setAuthView("login");
     };
 
     const handleResetPassword = async (e) => {
@@ -453,6 +495,12 @@ export default function PocketwiseApp() {
                     onRegisterSuccess={(newClient) => {
                         setClient(newClient);
                         setIsLoggedIn(true);
+                        try {
+                            localStorage.setItem("pocketwise_active_user", JSON.stringify(newClient));
+                            localStorage.setItem("pocketwise_is_logged_in", "true");
+                        } catch (err) {
+                            console.error("Storage error:", err);
+                        }
                     }}
                 />
             );
@@ -686,7 +734,7 @@ export default function PocketwiseApp() {
 
                         <button
                             type="button"
-                            onClick={() => setIsLoggedIn(false)}
+                            onClick={handleLogout}
                             className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 text-slate-500 flex items-center justify-center hover:bg-rose-50 hover:text-rose-600 active:scale-95 transition"
                             title="Logout account"
                         >
@@ -1343,6 +1391,19 @@ export default function PocketwiseApp() {
                                 className="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 font-bold text-xs hover:bg-rose-50 transition"
                             >
                                 Reset to Screenshot Demo Data
+                            </button>
+                        </div>
+
+                        {/* Logout Session */}
+                        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs">
+                            <div className="text-xs font-extrabold text-slate-900 mb-1">Account Session</div>
+                            <p className="text-[11px] text-slate-400 mb-3">Sign out of your Pocketwise account on this device.</p>
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                            >
+                                <span>🚪</span> Sign Out
                             </button>
                         </div>
                     </div>
