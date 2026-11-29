@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import Register from "./Register.jsx";
 import {
     SRS_CATEGORIES,
     INCOME_SOURCES,
@@ -48,7 +49,7 @@ export default function PocketwiseApp() {
     // -------------------------------------------------------------
     const [client, setClient] = useState(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [authView, setAuthView] = useState("login"); // 'login' | 'reset'
+    const [authView, setAuthView] = useState("login"); // 'login' | 'reset' | 'register'
     const [activeTab, setActiveTab] = useState("home"); // 'home' | 'income' | 'expenses' | 'reports' | 'settings'
 
     // PWA Install Prompt State
@@ -442,9 +443,21 @@ export default function PocketwiseApp() {
     }, [activeTab]);
 
     // -------------------------------------------------------------
-    // RENDER: Auth Screen (Matching Screenshot 6 & 7)
+    // RENDER: Auth Screen (Matching Screenshot 6 & 7 & Register)
     // -------------------------------------------------------------
     if (!isLoggedIn) {
+        if (authView === "register") {
+            return (
+                <Register
+                    onBackToLogin={() => setAuthView("login")}
+                    onRegisterSuccess={(newClient) => {
+                        setClient(newClient);
+                        setIsLoggedIn(true);
+                    }}
+                />
+            );
+        }
+
         if (authView === "reset") {
             return (
                 <div className="min-h-screen bg-[#F6F8FC] flex flex-col items-center justify-center p-4 selection:bg-indigo-500 selection:text-white">
@@ -604,7 +617,13 @@ export default function PocketwiseApp() {
                         </div>
                         <p className="text-center text-xs text-slate-400 mt-3">
                             Don't have an account?{" "}
-                            <span className="text-indigo-600 font-semibold">Register here</span>
+                            <button
+                                type="button"
+                                onClick={() => setAuthView("register")}
+                                className="text-indigo-600 font-semibold hover:underline"
+                            >
+                                Register here
+                            </button>
                         </p>
                     </form>
                 </div>

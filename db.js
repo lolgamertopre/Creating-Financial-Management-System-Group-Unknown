@@ -614,10 +614,15 @@ export async function setCategoryBudget(category_id, amount, month) {
 // ==========================================
 // CLIENT AUTHENTICATION (SRS 2.2.1, 2.5)
 // ==========================================
-export async function getClient() {
+export async function getClient(clientId) {
     await ensureDbOpen();
-    const client = await db.clients.get('client_1');
-    return client || {
+    if (clientId) {
+        const c = await db.clients.get(clientId);
+        if (c) return c;
+    }
+    const all = await db.clients.toArray();
+    if (all.length > 0) return all[0];
+    return {
         client_id: 'client_1',
         name: 'Sherwin Banquil',
         username: 'sherwin',
@@ -627,44 +632,108 @@ export async function getClient() {
 }
 
 export async function updateClientProfile(data) {
-    const current = (await getClient()) || { client_id: 'client_1' };
+    const current = (await getClient(data?.client_id)) || { client_id: 'client_1' };
     const updated = { ...current, ...data };
     await db.clients.put(updated);
     return updated;
 }
 
+export async function registerClient({ name, username, email, password }) {
+    await ensureDbOpen();
+    const cleanUser = (username || '').trim().toLowerCase();
+    const cleanEmail = (email || '').trim().toLowerCase();
+
+    if (!cleanUser) {
+        return { success: false, message: 'Username is required.' };
+    }
+    if (!password || password.length < 4) {
+        return { success: false, message: 'Password must be at least 4 characters long.' };
+    }
+
+    const allClients = await db.clients.toArray();
+    const exists = allClients.find(
+        (c) =>
+            (c.username || '').trim().toLowerCase() === cleanUser ||
+            (cleanEmail && (c.email || '').trim().toLowerCase() === cleanEmail)
+    );
+
+    if (exists) {
+        return { success: false, message: 'Username or email already exists. Please choose another.' };
+    }
+
+    const newClientId = 'client_' + Date.now();
+    const newClient = {
+        client_id: newClientId,
+        name: (name || username).trim(),
+        username: username.trim(),
+        email: (email || '').trim(),
+        password: password,
+        createdAt: new Date().toISOString(),
+    };
+
+    await db.clients.put(newClient);
+    await logServerAudit('CLIENT_REGISTERED', { client_id: newClientId, username: newClient.username });
+    return { success: true, client: newClient };
+}
+
 export async function verifyClientLogin(username, password) {
     await ensureDbOpen();
-    const client = await getClient();
     const cleanUser = (username || '').trim().toLowerCase();
-    
-    // Support Sherwin Banquil in all common forms, legacy 'mother' (SRS), or saved client credentials
-    const isSherwin = cleanUser === 'sherwin' || cleanUser === 'sherwin banquil' || cleanUser === 'sherwinbanquil';
-    const isClientMatch = client && client.username && client.username.toLowerCase() === cleanUser && client.password === password;
-    const isMotherMatch = cleanUser === 'mother' && (password === 'password123' || !password || client?.password === password);
-    const isSherwinMatch = isSherwin && (password === 'password123' || !password || password === 'sherwin' || client?.password === password);
+    if (!cleanUser || !password) {
+        return { success: false, message: 'Please enter both username and password.' };
+    }
 
-    if (isSherwinMatch || isClientMatch || isMotherMatch) {
-        let activeClient = client || { client_id: 'client_1' };
-        if (isSherwin) {
-            activeClient = {
-                ...activeClient,
-                name: 'Sherwin Banquil',
-                username: username.trim(),
-                email: 'kasherwinbanquil@gmail.com',
-            };
-            await db.clients.put(activeClient);
-        }
+    const allClients = await db.clients.toArray();
+    const matched = allClients.find((c) => {
+        const u = (c.username || '').trim().toLowerCase();
+        const e = (c.email || '').trim().toLowerCase();
+        return (u === cleanUser || e === cleanUser) && c.password === password;
+    });
+
+    if (matched) {
+        return { success: true, client: matched };
+    }
+
+    // Default account compatibility fallback
+    const isSherwin = cleanUser === 'sherwin' || cleanUser === 'sherwin banquil' || cleanUser === 'sherwinbanquil';
+    const isMotherMatch = cleanUser === 'mother' && (password === 'password123' || !password);
+    const isSherwinMatch = isSherwin && (password === 'password123' || !password || password === 'sherwin');
+
+    if (isSherwinMatch || isMotherMatch) {
+        let activeClient = {
+            client_id: isSherwin ? 'client_1' : 'client_mother',
+            name: isSherwin ? 'Sherwin Banquil' : 'Maria',
+            username: isSherwin ? 'sherwin' : 'mother',
+            email: isSherwin ? 'kasherwinbanquil@gmail.com' : 'mother@example.com',
+            password: 'password123',
+        };
+        await db.clients.put(activeClient);
         return { success: true, client: activeClient };
     }
-    return { success: false, message: 'Invalid credentials. You can log in as Sherwin Banquil or mother (Password: password123).' };
+
+    return { success: false, message: 'Incorrect username or password.' };
 }
 
 export async function resetClientPassword(username, newPassword) {
     await ensureDbOpen();
-    const client = await getClient();
+    const cleanUser = (username || '').trim().toLowerCase();
+    const allClients = await db.clients.toArray();
+    const target = allClients.find((c) => {
+        const u = (c.username || '').trim().toLowerCase();
+        const e = (c.email || '').trim().toLowerCase();
+        return u === cleanUser || e === cleanUser;
+    });
+
+    if (target) {
+        const updated = { ...target, password: newPassword };
+        await db.clients.put(updated);
+        return { success: true, client: updated };
+    }
+
+    // Fallback if not yet in database
     const updated = {
-        ...(client || { client_id: 'client_1', name: 'Sherwin Banquil' }),
+        client_id: 'client_1',
+        name: username || 'Sherwin Banquil',
         username: (username || '').trim() || 'sherwin',
         password: newPassword,
     };
