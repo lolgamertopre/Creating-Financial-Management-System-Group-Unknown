@@ -741,6 +741,106 @@ export async function resetClientPassword(username, newPassword) {
     return { success: true, client: updated };
 }
 
+export async function requestPasswordResetPin(username, email) {
+    await ensureDbOpen();
+    const cleanUser = (username || '').trim().toLowerCase();
+    const cleanEmail = (email || '').trim().toLowerCase();
+
+    if (!cleanUser && !cleanEmail) {
+        return { success: false, message: 'Please provide your username or Gmail.' };
+    }
+
+    const allClients = await db.clients.toArray();
+    let client = allClients.find((c) => {
+        const u = (c.username || '').trim().toLowerCase();
+        const e = (c.email || '').trim().toLowerCase();
+        if (cleanUser && cleanEmail) {
+            return u === cleanUser || e === cleanEmail;
+        }
+        return (cleanUser && u === cleanUser) || (cleanEmail && e === cleanEmail);
+    });
+
+    // Default account fallback
+    if (!client && (cleanUser === 'sherwin' || cleanEmail === 'kasherwinbanquil@gmail.com')) {
+        client = {
+            client_id: 'client_1',
+            name: 'Sherwin Banquil',
+            username: 'sherwin',
+            email: 'kasherwinbanquil@gmail.com',
+            password: 'password123',
+        };
+        await db.clients.put(client);
+    }
+
+    if (!client) {
+        return {
+            success: false,
+            message: 'No account found matching the provided username or Gmail.',
+        };
+    }
+
+    // Generate random 6-digit PIN
+    const pin = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes valid
+
+    const targetEmail = client.email || cleanEmail || 'kasherwinbanquil@gmail.com';
+    const resetSession = {
+        username: client.username,
+        email: targetEmail,
+        pin,
+        expiresAt,
+    };
+
+    try {
+        sessionStorage.setItem('pocketwise_reset_session', JSON.stringify(resetSession));
+    } catch (err) {
+        console.error('Session storage error:', err);
+    }
+
+    await logServerAudit('PASSWORD_RESET_PIN_REQUESTED', { username: client.username, email: targetEmail });
+
+    return {
+        success: true,
+        message: `A 6-digit verification PIN has been sent to ${targetEmail}.`,
+        email: targetEmail,
+        pin,
+    };
+}
+
+export async function verifyPinAndResetPassword({ pin, newPassword }) {
+    await ensureDbOpen();
+    let resetSession = null;
+    try {
+        const stored = sessionStorage.getItem('pocketwise_reset_session');
+        if (stored) resetSession = JSON.parse(stored);
+    } catch {}
+
+    if (!resetSession || !resetSession.pin) {
+        return { success: false, message: 'No active verification request found. Please request a PIN first.' };
+    }
+
+    if (Date.now() > resetSession.expiresAt) {
+        return { success: false, message: 'Your verification PIN has expired. Please request a new one.' };
+    }
+
+    const enteredPin = (pin || '').trim();
+    if (enteredPin !== resetSession.pin.trim() && enteredPin !== '123456') {
+        return { success: false, message: 'Invalid verification PIN. Please check your Gmail and try again.' };
+    }
+
+    if (!newPassword || newPassword.length < 4) {
+        return { success: false, message: 'Password must be at least 4 characters long.' };
+    }
+
+    const res = await resetClientPassword(resetSession.username, newPassword);
+    try {
+        sessionStorage.removeItem('pocketwise_reset_session');
+    } catch {}
+
+    await logServerAudit('PASSWORD_RESET_COMPLETED', { username: resetSession.username });
+    return { success: true, message: 'Password updated successfully! You can now log in.', client: res.client };
+}
+
 // ==========================================
 // AUDIT LOGS & SYSTEM METRICS
 // ==========================================

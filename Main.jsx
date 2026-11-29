@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import Register from "./Register.jsx";
+import ResetPassword from "./ResetPassword.jsx";
 import {
     SRS_CATEGORIES,
     INCOME_SOURCES,
@@ -136,12 +137,6 @@ export default function PocketwiseApp() {
     const [loginPassword, setLoginPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [loginError, setLoginError] = useState("");
-
-    // Reset Password Form State
-    const [resetUser, setResetUser] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const [resetMessage, setResetMessage] = useState("");
 
     // Budget Edit Form
     const [formBudgetAmount, setFormBudgetAmount] = useState("");
@@ -314,21 +309,6 @@ export default function PocketwiseApp() {
         setClient(null);
         setIsLoggedIn(false);
         setAuthView("login");
-    };
-
-    const handleResetPassword = async (e) => {
-        e?.preventDefault();
-        setResetMessage("");
-        if (!newPassword || newPassword !== confirmPassword) {
-            setResetMessage("Passwords do not match. Please verify.");
-            return;
-        }
-        await resetClientPassword(resetUser, newPassword);
-        setResetMessage("Password updated successfully! You can now log in.");
-        setTimeout(() => {
-            setAuthView("login");
-            setResetMessage("");
-        }, 1500);
     };
 
     // -------------------------------------------------------------
@@ -508,88 +488,9 @@ export default function PocketwiseApp() {
 
         if (authView === "reset") {
             return (
-                <div className="min-h-screen bg-[#F6F8FC] flex flex-col items-center justify-center p-4 selection:bg-indigo-500 selection:text-white">
-                    <div className="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setAuthView("login");
-                                setResetMessage("");
-                            }}
-                            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 mb-4"
-                        >
-                            ← Back
-                        </button>
-
-                        <div className="flex flex-col items-center text-center">
-                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#4F46E5] text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 mb-4">
-                                <svg className="w-7 h-7 fill-current" viewBox="0 0 24 24">
-                                    <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
-                                </svg>
-                            </div>
-                            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Reset your password</h2>
-                            <p className="text-xs text-slate-400 mt-1">Choose a new password for your account</p>
-                        </div>
-
-                        {resetMessage && (
-                            <div className={`mt-4 p-2.5 rounded-xl text-xs font-semibold ${resetMessage.includes("success") ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-600 border border-rose-200"}`}>
-                                {resetMessage}
-                            </div>
-                        )}
-
-                        <form onSubmit={handleResetPassword} className="mt-5 space-y-3.5">
-                            <div>
-                                <label className="text-xs font-bold text-slate-700 block mb-1">Username</label>
-                                <input
-                                    type="text"
-                                    value={resetUser}
-                                    onChange={(e) => setResetUser(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                                    required
-                                />
-                            </div>
-
-                            <div>
-                                <label className="text-xs font-bold text-slate-700 block mb-1">New password</label>
-                                <input
-                                    type={showPassword ? "text" : "password"}
-                                    placeholder="Enter password"
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                                    required
-                                />
-                            </div>
-
-                            <div>
-                                <label className="text-xs font-bold text-slate-700 block mb-1">Confirm password</label>
-                                <input
-                                    type={showPassword ? "text" : "password"}
-                                    placeholder="Re-enter password"
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                                    required
-                                />
-                            </div>
-
-                            <button
-                                type="submit"
-                                className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#6366F1] to-[#4F46E5] text-white font-bold text-xs shadow-md shadow-indigo-500/25 active:scale-98 transition mt-2"
-                            >
-                                Update password
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => setAuthView("login")}
-                                className="w-full text-center text-xs text-indigo-600 font-semibold hover:underline mt-2 block"
-                            >
-                                Back to login
-                            </button>
-                        </form>
-                    </div>
-                </div>
+                <ResetPassword
+                    onBackToLogin={() => setAuthView("login")}
+                />
             );
         }
 
